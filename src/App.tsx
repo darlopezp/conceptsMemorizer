@@ -3,7 +3,7 @@ import { CardEditor } from './components/CardEditor'
 import { Home } from './components/Home'
 import { Profile } from './components/Profile'
 import { Trainer } from './components/Trainer'
-import type { Card } from './data/seed'
+import { examOf, type Card } from './data/seed'
 import { useChallenge } from './lib/challenge'
 import type { FragResult } from './lib/progress'
 import type { Level } from './lib/text'
@@ -21,7 +21,11 @@ export function App() {
 
   const training = view.name === 'train' ? view : null
   const card = training ? state.cards.find((c) => c.id === training.cardId) : undefined
-  const groups = useMemo(() => [...new Set(state.cards.map((c) => c.group))], [state.cards])
+  const groupsOf = useMemo(() => {
+    const byExam = new Map<number, Set<string>>()
+    for (const c of state.cards) byExam.set(examOf(c), (byExam.get(examOf(c)) ?? new Set()).add(c.group))
+    return (exam: number) => [...(byExam.get(exam) ?? [])]
+  }, [state.cards])
 
   const train = useCallback(
     (scope: Scope) => {
@@ -76,7 +80,7 @@ export function App() {
   }
 
   if (view.name === 'profile') {
-    return <Profile state={state} onBack={exit} onTrain={() => train({ kind: 'all' })} />
+    return <Profile state={state} onBack={exit} onTrain={() => train({ kind: 'exam', exam: state.exam })} />
   }
 
   return (
@@ -88,6 +92,7 @@ export function App() {
         onEdit={(c) => setEditing({ card: c })}
         onTogglePaused={store.togglePaused}
         onSettings={store.updateSettings}
+        onExam={store.selectExam}
         onRestore={store.restoreSeed}
         boards={challenge.boards}
         challengeError={challenge.error}
@@ -98,7 +103,8 @@ export function App() {
       {editing && (
         <CardEditor
           card={editing.card}
-          groups={groups}
+          groupsOf={groupsOf}
+          exam={state.exam}
           me={state.player?.nick ?? null}
           onSave={saveCard}
           onDelete={deleteCard}

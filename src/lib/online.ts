@@ -35,6 +35,8 @@ export interface Rank {
   accuracy: number
   /** characters behind those two averages */
   typed: number
+  /** certamen these cards belong to: each one has its own ranking */
+  exam: number
 }
 
 export type Board = 'base' | 'community'
@@ -81,23 +83,26 @@ export function submitScores(player: Player, scores: Score[], progress: Progress
 
 export function publishCard(player: Player, card: Card): Promise<void> {
   const { id, title, source, group, text } = card
-  return request('rpc/publish_card', { ...auth(player), p_card: { id, title, source, group, text } })
+  return request('rpc/publish_card', { ...auth(player), p_card: { id, title, source, group, text, exam: card.exam ?? 1 } })
 }
 
 export function unpublishCard(player: Player, id: string): Promise<void> {
   return request('rpc/unpublish_card', { ...auth(player), p_card_id: id })
 }
 
-export function fetchCommunityCards(): Promise<Card[]> {
-  return request<Card[]>('community_cards?select=id,title,source,group,text,author&order=created_at.asc')
+export async function fetchCommunityCards(): Promise<Card[]> {
+  // no column list, so a database that has not run the certamen migration still answers; its cards are all from the first
+  const rows = await request<(Card & { exam?: number | null })[]>('community_cards?order=created_at.asc')
+  return rows.map(({ id, title, source, group, text, author, exam }) => ({ id, title, source, group, text, author, exam: exam ?? 1 }))
 }
 
 export async function fetchBoard(board: Board): Promise<Rank[]> {
-  // no column list, so a database that has not run the speed and accuracy migration still answers
+  // no column list, so a database that has not run the later migrations still answers;
+  // before the certamen one, every score it holds is from the first
   const rows = await request<Rank[]>(
-    `leaderboard?community=eq.${board === 'community'}&order=points.desc,mastered.desc,updated_at.asc&limit=100`,
+    `leaderboard?community=eq.${board === 'community'}&order=points.desc,mastered.desc,updated_at.asc&limit=300`,
   )
-  return rows.map((r) => ({ ...r, wpm: r.wpm ?? 0, accuracy: r.accuracy ?? 0, typed: r.typed ?? 0 }))
+  return rows.map((r) => ({ ...r, wpm: r.wpm ?? 0, accuracy: r.accuracy ?? 0, typed: r.typed ?? 0, exam: r.exam ?? 1 }))
 }
 
 export function errorMessage(e: unknown): string {

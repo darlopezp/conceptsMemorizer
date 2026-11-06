@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { SEED_CARDS } from '../data/seed'
+import { EXAM_1_CARDS, EXAM_2_CARDS, examOf, priorityOf, SEED_CARDS } from '../data/seed'
 import { advance, applyPass, freshProgress, judge, statusOf } from './progress'
 import { accuracyOf, bestStreak, dailySeries, totalsOf, wpmOf } from './stats'
 import { createSession, eventBetween, reveal, typeChar, type Session } from './session'
+import { inScope, load } from './store'
 import { hiddenWords, hintFor, splitFragments, type Level } from './text'
 
 function typeAll(s: Session, text: string): Session {
@@ -160,5 +161,47 @@ describe('stats', () => {
     expect(series.map((p) => p.passes)).toEqual([1, 4, 1, 0, 0, 2])
     expect(bestStreak(series)).toBe(3)
     expect(dailySeries({}, now, 30)).toHaveLength(30)
+  })
+})
+
+describe('certámenes', () => {
+  it('gives every built-in card its own id and every certamen 2 card a priority', () => {
+    expect(new Set(SEED_CARDS.map((c) => c.id)).size).toBe(SEED_CARDS.length)
+    for (const card of EXAM_2_CARDS) expect(priorityOf(card)).toBeDefined()
+  })
+
+  it('keeps cards saved before the second certamen in the first, even a stale copy of a built-in one', () => {
+    expect(examOf({ id: 'card-x', title: 't', source: '', group: 'g', text: 'x' })).toBe(1)
+    expect(examOf({ ...EXAM_2_CARDS[0], exam: undefined })).toBe(2)
+  })
+
+  it('trains only the chosen certamen', () => {
+    const scope = { kind: 'exam', exam: 2 } as const
+    expect(EXAM_2_CARDS.every((c) => inScope(c, scope))).toBe(true)
+    expect(EXAM_1_CARDS.some((c) => inScope(c, scope))).toBe(false)
+    const group = EXAM_1_CARDS[0].group
+    expect(inScope({ ...EXAM_1_CARDS[0], id: 'mine', exam: 2 }, { kind: 'group', exam: 1, group })).toBe(false)
+  })
+})
+
+describe('saves from before the second certamen', () => {
+  const restore = (save: object) => {
+    ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: () => JSON.stringify(save) }
+    return load()
+  }
+
+  it('brings in the new cards once, keeping progress and the cards that were deleted on purpose', () => {
+    const progress = { 'dato-personal-21719': { passes: 3 } }
+    const first = restore({ cards: EXAM_1_CARDS.filter((c) => c.id !== 'encargado-ppt'), progress })
+    expect(first.cards.map((c) => c.id)).toEqual([
+      ...EXAM_1_CARDS.filter((c) => c.id !== 'encargado-ppt').map((c) => c.id),
+      ...EXAM_2_CARDS.map((c) => c.id),
+    ])
+    expect(first.progress).toEqual(progress)
+    expect(first.exam).toBe(2)
+
+    const later = restore({ ...first, cards: first.cards.filter((c) => c.id !== EXAM_2_CARDS[0].id), exam: 1 })
+    expect(later.cards.some((c) => c.id === EXAM_2_CARDS[0].id)).toBe(false)
+    expect(later.exam).toBe(1)
   })
 })

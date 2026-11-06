@@ -18,14 +18,28 @@ create table players (
 );
 create unique index players_nick on players (lower(nick));
 
--- ids de las tarjetas predefinidas (src/data/seed.ts): solo ellas cuentan para el ranking global
-create table base_cards (id text primary key);
+-- ids de las tarjetas predefinidas (src/data/seed.ts): solo ellas cuentan para el ranking global de su certamen
+create table base_cards (
+  id text primary key,
+  exam smallint not null default 1 check (exam between 1 and 9)
+);
 insert into base_cards (id) values
   ('dato-personal-21719'), ('dato-sensible-21719'), ('dato-personal-19628'), ('dato-sensible-19628'),
   ('responsable-ppt'), ('responsable-21719'), ('encargado-ppt'), ('encargado-21719'),
   ('falencias-principales'), ('falencias-otras'), ('principios-nombres'), ('principios-contenido'),
   ('ambito-19628'), ('fuentes-tratamiento'), ('caracteristicas-consentimiento'),
   ('derechos-caracteristicas'), ('derechos-contenido');
+insert into base_cards (id, exam)
+select id, 2 from unnest(array[
+  'c2-categorias-infraccion', 'c2-ejemplo-por-categoria', 'c2-infracciones-leves', 'c2-infracciones-graves',
+  'c2-infracciones-gravisimas', 'c2-ley-sin-dientes', 'c2-subsanar', 'c2-dato-sensible-ppt',
+  'c2-sensibles-tres-grupos', 'c2-sensible-que-cambio', 'c2-atenuantes-agravantes', 'c2-criterio-agencia',
+  'c2-compra-base-datos', 'c2-dato-personal-ppt', 'c2-identificada-identificable', 'c2-geolocalizacion',
+  'c2-geolocalizacion-requisitos', 'c2-principios-nombres', 'c2-principios-contenido',
+  'c2-principios-infracciones', 'c2-responsable-ppt', 'c2-encargado-ppt', 'c2-responsable-encargado',
+  'c2-salud-perfil-biologico', 'c2-cookies', 'c2-principios-ley-publicada', 'c2-ambito-21719',
+  'c2-derechos-titular', 'c2-deberes-responsable'
+]) as id;
 
 create table cards (
   id text primary key check (char_length(id) between 1 and 60),
@@ -34,6 +48,8 @@ create table cards (
   source text not null default '' check (char_length(source) <= 120),
   grp text not null default '' check (char_length(grp) <= 80),
   text text not null check (char_length(text) between 1 and 4000),
+  -- certamen al que pertenece
+  exam smallint not null default 1 check (exam between 1 and 9),
   created_at timestamptz not null default now()
 );
 
@@ -58,10 +74,11 @@ alter table cards enable row level security;
 alter table scores enable row level security;
 
 create view community_cards as
-  select c.id, c.title, c.source, c.grp as "group", c.text, p.nick as author, c.created_at
+  select c.id, c.title, c.source, c.grp as "group", c.text, p.nick as author, c.created_at, c.exam
   from cards c
   join players p on p.id = c.author;
 
+-- una fila por jugador, tipo de tarjeta (base o comunidad) y certamen
 create view leaderboard as
   select
     p.nick,
@@ -73,10 +90,13 @@ create view leaderboard as
     -- una palabra son 5 caracteres; sin tiempo medido no hay velocidad
     coalesce(round(sum(s.typed) / 5.0 / nullif(sum(s.ms) / 60000.0, 0)), 0)::int as wpm,
     coalesce(round(100.0 * sum(s.typed) / nullif(sum(s.typed) + sum(s.errors), 0), 1), 0)::float8 as accuracy,
-    sum(s.typed)::int as typed
+    sum(s.typed)::int as typed,
+    coalesce(c.exam, b.exam, 1)::int as exam
   from scores s
   join players p on p.id = s.player
-  group by p.id, p.nick, s.community;
+  left join cards c on c.id = s.card_id
+  left join base_cards b on b.id = s.card_id
+  group by p.id, p.nick, s.community, coalesce(c.exam, b.exam, 1);
 
 grant select on community_cards, leaderboard to anon;
 
@@ -149,10 +169,13 @@ begin
   delete from scores
   where card_id = v_id
     and exists (select 1 from cards where id = v_id and author = p_id and text <> p_card->>'text');
-  insert into cards (id, author, title, source, grp, text)
-  values (v_id, p_id, p_card->>'title', coalesce(p_card->>'source', ''), coalesce(p_card->>'group', ''), p_card->>'text')
+  insert into cards (id, author, title, source, grp, text, exam)
+  values (
+    v_id, p_id, p_card->>'title', coalesce(p_card->>'source', ''), coalesce(p_card->>'group', ''), p_card->>'text',
+    coalesce((p_card->>'exam')::smallint, 1)
+  )
   on conflict (id) do update
-    set title = excluded.title, source = excluded.source, grp = excluded.grp, text = excluded.text
+    set title = excluded.title, source = excluded.source, grp = excluded.grp, text = excluded.text, exam = excluded.exam
     where cards.author = p_id;
   if not found then
     raise exception 'not_author';

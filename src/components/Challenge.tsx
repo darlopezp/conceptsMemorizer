@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { EXAMS } from '../data/seed'
 import type { Boards } from '../lib/challenge'
 import type { Board, Player, Rank } from '../lib/online'
 import { RANK_MIN_TYPED } from '../lib/stats'
@@ -50,12 +51,13 @@ interface Slide {
 }
 
 /** One ranking per board and figure, leaving out the ones nobody has a number for yet. */
-function buildSlides(boards: Boards | null, me?: string): Slide[] {
+function buildSlides(boards: Boards | null, exam: number, me?: string): Slide[] {
   if (!boards) return []
   const slides: Slide[] = []
   for (const board of BOARDS) {
     for (const metric of METRICS) {
       const ranked = boards[board.id]
+        .filter((r) => r.exam === exam)
         .filter((r) => metric.id === 'points' || (r[metric.id] > 0 && (!metric.average || r.typed >= RANK_MIN_TYPED)))
         // the server already sorts by points, which also breaks ties in the other figures
         .sort((a, b) => b[metric.id] - a[metric.id])
@@ -83,6 +85,8 @@ function detail(rank: Rank, metric: MetricInfo): string {
 }
 
 interface Props {
+  /** certamen whose ranking is shown, the same one selected on the home page */
+  exam: number
   player: Player | null
   boards: Boards | null
   error: string | null
@@ -90,7 +94,8 @@ interface Props {
   onLeave: () => void
 }
 
-export function Challenge({ player, boards, error, onJoin, onLeave }: Props) {
+export function Challenge({ exam, player, boards, error, onJoin, onLeave }: Props) {
+  const name = EXAMS.find((e) => e.n === exam)?.name ?? `Certamen ${exam}`
   const [nick, setNick] = useState('')
   const [password, setPassword] = useState('')
   const [joining, setJoining] = useState(false)
@@ -109,7 +114,7 @@ export function Challenge({ player, boards, error, onJoin, onLeave }: Props) {
     <section className="challenge" aria-labelledby="challenge-title">
       <header className="challenge__head">
         <div>
-          <h2 id="challenge-title">Reto hasta el jueves</h2>
+          <h2 id="challenge-title">Reto del {name.toLowerCase()}</h2>
           <p>Cada tarjeta suma hasta 100 puntos según cuánto te falte para escribirla de memoria.</p>
         </div>
         {player ? (
@@ -154,14 +159,15 @@ export function Challenge({ player, boards, error, onJoin, onLeave }: Props) {
         </p>
       )}
 
-      <Leaderboard boards={boards} me={player?.nick} />
+      {/* a fresh rotation per certamen, so it never points past the end of a shorter one */}
+      <Leaderboard key={exam} boards={boards} exam={exam} me={player?.nick} />
     </section>
   )
 }
 
 /** A single ranking that rotates through every board and figure there is data for. */
-function Leaderboard({ boards, me }: { boards: Boards | null; me?: string }) {
-  const slides = useMemo(() => buildSlides(boards, me), [boards, me])
+function Leaderboard({ boards, exam, me }: { boards: Boards | null; exam: number; me?: string }) {
+  const slides = useMemo(() => buildSlides(boards, exam, me), [boards, exam, me])
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const paused = hovered || focused
@@ -169,7 +175,7 @@ function Leaderboard({ boards, me }: { boards: Boards | null; me?: string }) {
   const slide = slides[index]
 
   if (!slide) {
-    return <p className="board__empty">{boards ? 'Todavía sin puntajes. Entra al reto y entrena para abrir el ranking.' : 'Cargando…'}</p>
+    return <p className="board__empty">{boards ? 'Todavía nadie suma puntos en este certamen. Entra al reto y entrena para abrir el ranking.' : 'Cargando…'}</p>
   }
 
   // the tallest ranking sets the height, so the page below does not jump on every change

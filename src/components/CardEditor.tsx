@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { SEED_CARDS, type Card } from '../data/seed'
+import { EXAMS, examOf, SEED_CARDS, type Card } from '../data/seed'
 import { LEVEL_NAMES, splitFragments, type Level } from '../lib/text'
 import { TrashIcon, XIcon } from './icons'
 
 interface Props {
   card: Card | null
-  groups: string[]
+  /** groups already used in a certamen, offered as suggestions */
+  groupsOf: (exam: number) => string[]
+  /** certamen a new card goes to unless the user picks another */
+  exam: number
   /** nickname in the challenge; without one there is nobody to credit a shared card to */
   me: string | null
   onSave: (card: Card, startLevel?: Level) => void
@@ -15,14 +18,17 @@ interface Props {
 
 const LEVELS: Level[] = [1, 2, 3, 4, 5, 6]
 
-export function CardEditor({ card, groups, me, onSave, onDelete, onClose }: Props) {
+export function CardEditor({ card, groupsOf, exam: shownExam, me, onSave, onDelete, onClose }: Props) {
   const [title, setTitle] = useState(card?.title ?? '')
   const [source, setSource] = useState(card?.source ?? '')
-  const [group, setGroup] = useState(card?.group ?? groups[0] ?? '')
+  const [exam, setExam] = useState(card ? examOf(card) : shownExam)
+  const [group, setGroup] = useState(card?.group ?? groupsOf(exam)[0] ?? '')
+  const groups = groupsOf(exam)
+  const isSeed = SEED_CARDS.some((s) => s.id === card?.id)
   const [text, setText] = useState(card?.text ?? '')
   const [level, setLevel] = useState<Level | 0>(card ? 0 : 1)
   const [confirming, setConfirming] = useState(false)
-  const canShare = me !== null && !SEED_CARDS.some((s) => s.id === card?.id)
+  const canShare = me !== null && !isSeed
   const [shared, setShared] = useState(card ? card.author !== undefined : true)
   const fragments = useMemo(() => splitFragments(text), [text])
   const valid = title.trim() && fragments.length > 0
@@ -45,6 +51,7 @@ export function CardEditor({ card, groups, me, onSave, onDelete, onClose }: Prop
         text: text.trim(),
         paused: card?.paused,
         author: canShare && shared ? me : undefined,
+        exam: isSeed ? card?.exam : exam,
       },
       level || undefined,
     )
@@ -71,6 +78,29 @@ export function CardEditor({ card, groups, me, onSave, onDelete, onClose }: Prop
             <input value={source} onChange={(e) => setSource(e.target.value)} placeholder="Ley 21.719, art. 2" />
           </label>
         </div>
+
+        {!isSeed && (
+          <div className="field">
+            <span id="exam-label">Certamen</span>
+            <div className="choice" role="group" aria-labelledby="exam-label">
+              {EXAMS.map((e) => (
+                <button
+                  key={e.n}
+                  type="button"
+                  className={`board__tab ${exam === e.n ? 'is-active' : ''}`}
+                  aria-pressed={exam === e.n}
+                  onClick={() => {
+                    // a suggested group follows the certamen; one the user typed stays
+                    if (!group || groups.includes(group)) setGroup(groupsOf(e.n)[0] ?? '')
+                    setExam(e.n)
+                  }}
+                >
+                  {e.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <label className="field">
           <span>Grupo</span>

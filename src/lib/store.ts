@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { SEED_CARDS, type Card } from '../data/seed'
+import { EXAM_1_CARDS, EXAMS, examOf, LATEST_EXAM, SEED_CARDS, type Card } from '../data/seed'
 import type { Player, ProgressMap, Score } from './online'
 import {
   applyPass,
@@ -31,6 +31,10 @@ export interface AppState {
   settings: Settings
   /** identity in the shared challenge, once a nickname has been taken */
   player: Player | null
+  /** certamen shown on the home page and trained by default */
+  exam: number
+  /** built-in cards this browser has already been given, so a new one arrives once and a deleted one stays deleted */
+  knownSeeds: string[]
 }
 
 function signature(text: string): string {
@@ -48,18 +52,32 @@ export function progressFor(state: AppState, card: Card): CardProgress {
 }
 
 function initialState(): AppState {
-  return { cards: SEED_CARDS, progress: {}, days: {}, settings: { strictAccents: false, sound: DEFAULT_SOUND }, player: null }
+  return {
+    cards: SEED_CARDS,
+    progress: {},
+    days: {},
+    settings: { strictAccents: false, sound: DEFAULT_SOUND },
+    player: null,
+    exam: LATEST_EXAM,
+    knownSeeds: SEED_CARDS.map((c) => c.id),
+  }
 }
 
-function load(): AppState {
+export function load(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return initialState()
     const parsed = JSON.parse(raw) as Partial<AppState>
     const base = initialState()
     const sound = parsed.settings?.sound
+    const cards = Array.isArray(parsed.cards) ? parsed.cards : base.cards
+    // a save from before the second certamen knew exactly the cards of the first
+    const known = new Set(parsed.knownSeeds ?? EXAM_1_CARDS.map((c) => c.id))
+    const arrived = SEED_CARDS.filter((s) => !known.has(s.id) && !cards.some((c) => c.id === s.id))
     return {
-      cards: Array.isArray(parsed.cards) ? parsed.cards : base.cards,
+      cards: [...cards, ...arrived],
+      knownSeeds: base.knownSeeds,
+      exam: EXAMS.some((e) => e.n === parsed.exam) ? parsed.exam! : base.exam,
       progress: parsed.progress ?? {},
       days: parsed.days ?? {},
       player: parsed.player ?? null,
@@ -114,12 +132,15 @@ export function mergeProgress(local: ProgressMap, remote: ProgressMap): Progress
   return merged
 }
 
-export type Scope = { kind: 'all' } | { kind: 'group'; group: string } | { kind: 'card'; id: string }
+export type Scope =
+  | { kind: 'exam'; exam: number }
+  | { kind: 'group'; exam: number; group: string }
+  | { kind: 'card'; id: string }
 
 export function inScope(card: Card, scope: Scope): boolean {
   if (scope.kind === 'card') return card.id === scope.id
-  if (card.paused) return false
-  return scope.kind === 'all' || card.group === scope.group
+  if (card.paused || examOf(card) !== scope.exam) return false
+  return scope.kind === 'exam' || card.group === scope.group
 }
 
 /**
@@ -212,6 +233,10 @@ export function useStore() {
     }))
   }, [])
 
+  const selectExam = useCallback((exam: number) => {
+    setState((prev) => ({ ...prev, exam }))
+  }, [])
+
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setState((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }))
   }, [])
@@ -251,6 +276,7 @@ export function useStore() {
     restoreSeed,
     togglePaused,
     updateSettings,
+    selectExam,
     setPlayer,
     mergeCommunity,
   }
