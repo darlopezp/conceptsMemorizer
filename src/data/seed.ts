@@ -485,7 +485,474 @@ export const EXAM_2_CARDS: Card[] = (
   .map((card) => ({ ...card, exam: 2 }))
   .sort((a, b) => a.priority - b.priority)
 
-export const SEED_CARDS: Card[] = [...EXAM_1_CARDS, ...EXAM_2_CARDS]
+const EV = 'Preguntas de la evaluación'
+const T1 = 'Fundamentos de seguridad'
+const T2 = 'Cifrado y llaves'
+const T3 = 'Privacidad desde el diseño'
+const T4 = 'Consentimiento y derechos en el sistema'
+const T5 = 'Logs, incidentes y brechas'
+
+/**
+ * Examen: the six questions of the last evaluation answered with the teacher's corrections,
+ * plus the technical theory (clases 1 a 6). Sorted by priority like the certamen 2.
+ */
+export const EXAM_3_CARDS: Card[] = (
+  [
+    {
+      id: 'ex-sensibles-proteccion',
+      priority: 1,
+      title: 'Datos sensibles desde su protección',
+      source: 'Evaluación, pregunta 1',
+      group: EV,
+      text: [
+        'Son aquellos datos personales que se refieren a las características físicas o morales de las personas o a hechos o circunstancias de su vida privada o intimidad: se asocian a la intimidad y al carácter privado del titular del dato.',
+        'Sólo tendrán esta condición los que revelen el origen étnico o racial, la afiliación política, sindical o gremial, las convicciones ideológicas o filosóficas, las creencias religiosas, los datos relativos a la salud, al perfil biológico humano, los datos biométricos y la información relativa a la vida sexual, a la orientación sexual y a la identidad de género de una persona natural.',
+        'Por eso tienen una protección reforzada: por regla general solo se tratan con el consentimiento expreso del titular o cuando la ley lo autoriza.',
+        'Exigen un mayor grado de seguridad para mantener el secreto, y su tratamiento indebido o su filtración se sanciona con multas más altas.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-responsable',
+      priority: 1,
+      title: 'Responsable del tratamiento',
+      source: 'Evaluación, pregunta 2',
+      group: EV,
+      text: [
+        'Es quien realiza el tratamiento y decide sobre él: la persona natural o jurídica, pública o privada, a quien compete decidir acerca del tratamiento de datos personales, con independencia de si los datos son tratados directamente por él o a través de un tercero o mandatario, y de su localización.',
+        'Tiene responsabilidad y obligaciones de seguridad: informar al titular, guardar secreto o confidencialidad y adoptar medidas de seguridad que eviten filtraciones.',
+        'Responde ante el titular con multas e indemnización de perjuicios, y puede repetir contra el encargado si lo pactó por contrato.',
+        'Ejemplo: la universidad es responsable de la nómina de sus profesores, y el banco que paga los honorarios por su cuenta es el encargado.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-geolocalizacion',
+      priority: 1,
+      title: 'Geolocalización y sus requisitos',
+      source: 'Evaluación, pregunta 3',
+      group: EV,
+      text: [
+        'Son los datos referidos a la ubicación, la movilidad y el desplazamiento de una persona natural, medidos con un elemento técnico como el celular, las cookies o la conexión a una antena o red wifi.',
+        'Requisitos: informar que se tratarán datos de localización o movilidad y por qué medios, exponer la finalidad, informar la duración del tratamiento e informar si se cederán a un tercero para un servicio de valor añadido.',
+        'Además, obtener la autorización escrita del titular.',
+        'Y respetar los principios: una fuente que autorice el tratamiento, usarlos solo para el fin indicado, que sean exactos y actualizados, pedir solo los necesarios y evitar filtraciones.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-biometricos',
+      priority: 1,
+      title: 'Datos biométricos',
+      source: 'Evaluación, pregunta 4',
+      group: EV,
+      text: [
+        'Son datos personales sensibles obtenidos mediante mecanismos tecnológicos a partir de rasgos físicos, fisiológicos o de conducta de una persona, que permiten identificarla de forma única.',
+        'Se asocian a las huellas digitales, el iris, la palma de la mano, los rasgos faciales o la voz.',
+        'Características: son únicos de cada persona, permanentes y no se pueden cambiar si se filtran, a diferencia de una contraseña.',
+        'Son nuevos en la Ley 21.719, porque la ley antigua no los consideraba, y como datos sensibles exigen consentimiento expreso, mayor seguridad y una multa mayor.',
+        'Al tratarlos se debe informar al titular el sistema biométrico usado, la finalidad, el período de uso y cómo ejercer sus derechos.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-infracciones-sanciones',
+      priority: 1,
+      title: 'Infracciones y sanciones (arts. 34 y 35)',
+      source: 'Evaluación, pregunta 5',
+      group: EV,
+      text: [
+        'Leves: fallas de información, transparencia y respuesta, como no tener un correo o domicilio para que el titular se comunique; amonestación escrita o multa de hasta 5.000 UTM.',
+        'Graves: tratar o ceder datos sin base legítima, como tratarlos sin consentimiento ni fundamento legal; multa de hasta 10.000 UTM.',
+        'Gravísimas: fraude e incumplir a la Agencia, como tratar datos en forma fraudulenta; multa de hasta 20.000 UTM.',
+        'La Agencia fija medidas para subsanar en un plazo no mayor a 60 días, con un recargo del 50% si no se adoptan, y el titular puede demandar indemnización de perjuicios.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-atenuantes-criterio',
+      priority: 1,
+      title: 'Atenuantes y su criterio (art. 36)',
+      source: 'Evaluación, pregunta 6',
+      group: EV,
+      text: [
+        'Atenuantes: las acciones unilaterales de reparación del responsable, los acuerdos reparatorios con los titulares afectados, la autodenuncia y acreditar que se aplicaron medidas de seguridad.',
+        'Agravante: la reiteración de infracciones.',
+        'Criterio: son criterios de aplicación que permiten regular las multas y sanciones según cada caso, porque la Agencia no busca quebrar a las empresas.',
+        'Considera el tamaño, los ingresos, si es la primera infracción y las gestiones previas, como capacitar al personal, para premiar a quien repara y corrige.',
+        'Ejemplo: la universidad se autodenuncia, reconoce que no tiene los consentimientos, capacita a su personal y desde ahora pide los datos con consentimiento.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-conceptos-seguridad',
+      priority: 2,
+      title: 'Activo, amenaza, vulnerabilidad y riesgo',
+      source: 'Clase 1',
+      group: T1,
+      text: [
+        'Activo: elemento que tiene valor para la organización, como la información o los sistemas que la procesan.',
+        'Amenaza: evento o agente que puede causar daño a un activo.',
+        'Vulnerabilidad: debilidad de un sistema que una amenaza puede aprovechar.',
+        'Riesgo: combina la probabilidad de que una amenaza aproveche una vulnerabilidad con el impacto que tendría sobre el activo.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-triada-cia',
+      priority: 2,
+      title: 'Triángulo CIA',
+      source: 'Clase 1',
+      group: T1,
+      text: [
+        'Confidencialidad: solo las personas autorizadas acceden a la información.',
+        'Integridad: la información se mantiene correcta y protegida frente a alteraciones indebidas, accidentales o maliciosas.',
+        'Disponibilidad: la información y los sistemas están accesibles cuando se necesitan.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-autenticacion-no-repudio',
+      priority: 3,
+      title: 'Autenticación y no repudio',
+      source: 'Clase 1, principios complementarios',
+      group: T1,
+      text: [
+        'Autenticación: verifica que una persona o entidad sea quien afirma ser.',
+        'No repudio: entrega evidencia atribuible al autor de una acción, para que no pueda negar que la realizó.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-factores-brecha',
+      priority: 3,
+      title: 'Factores que facilitan una brecha',
+      source: 'Clase 1, ciberseguridad en Chile',
+      group: T1,
+      text: [
+        'Dependencia de terceros: una falla de seguridad en un proveedor puede afectar a la organización que usa sus servicios.',
+        'Ausencia de autenticación multifactor: el acceso queda expuesto si se compromete la única credencial exigida.',
+        'Credenciales comprometidas: el robo o la reutilización de contraseñas permite accesos indebidos.',
+        'Falta de cifrado en reposo: los datos sensibles almacenados quedan legibles si alguien obtiene acceso a ellos.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-datos-en-software',
+      priority: 4,
+      title: 'Protección de datos en el software',
+      source: 'Clase 1',
+      group: T1,
+      text: [
+        'Cumplir se traduce en decisiones concretas: qué datos se recolectan, quién puede acceder a ellos y cómo se registran las operaciones.',
+        'Minimización: recolectar y tratar solo los datos necesarios para la finalidad del sistema.',
+        'Si el tratamiento se basa en el consentimiento, el sistema debe permitir revocarlo.',
+        'Los controles técnicos y los registros de auditoría permiten acreditar las medidas de protección; una brecha mal gestionada tiene consecuencias operativas, legales y reputacionales.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-cifrado',
+      priority: 2,
+      title: 'Cifrado',
+      source: 'Clase 2',
+      group: T2,
+      text: [
+        'Transforma información legible en una representación ilegible mediante un algoritmo y una llave; el dato original se recupera al descifrarlo con la llave correspondiente.',
+        'Algoritmo: método matemático que realiza la transformación.',
+        'Llave: parámetro que determina el resultado y permite cifrar o descifrar.',
+        'Protege la confidencialidad y es una medida de defensa en profundidad: si alguien extrae los datos, siguen ilegibles mientras la llave esté protegida.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-estados-dato',
+      priority: 2,
+      title: 'Estados del dato',
+      source: 'Clase 2',
+      group: T2,
+      text: [
+        'En reposo: almacenado en bases de datos, archivos o respaldos.',
+        'En tránsito: transmitido entre cliente y servidor o entre servicios; lo protege TLS, el protocolo que usa HTTPS.',
+        'En uso: siendo procesado por una aplicación; es el estado más difícil de proteger y puede requerir técnicas avanzadas.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-tipos-cifrado',
+      priority: 2,
+      title: 'Cifrado simétrico, asimétrico e híbrido',
+      source: 'Clase 2',
+      group: T2,
+      text: [
+        'Simétrico: usa la misma llave para cifrar y descifrar; es rápido y sirve para grandes volúmenes. Su referencia es AES, y 3DES está en desuso.',
+        'Asimétrico: usa un par de llaves, pública y privada. Se cifra con la pública del destinatario y se descifra con su privada; se firma con la privada y se verifica con la pública. Ejemplos: RSA y ECC.',
+        'Híbrido: usa el asimétrico para establecer de forma segura las llaves de sesión y el simétrico para proteger los datos. Lo usa TLS.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-cifrado-hash-token',
+      priority: 2,
+      title: 'Cifrado, hashing y tokenización',
+      source: 'Clase 2',
+      group: T2,
+      text: [
+        'Cifrado: se usa cuando el sistema necesita recuperar el dato original.',
+        'Hashing: transformación unidireccional que permite comparar o verificar datos sin recuperarlos; SHA-256 sirve para verificar integridad.',
+        'Tokenización: sustituye un dato sensible por un token, y el dato se recupera consultando la asociación guardada en una bóveda segura (vault).',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-gestion-llaves',
+      priority: 3,
+      title: 'Gestión de llaves',
+      source: 'Clase 2',
+      group: T2,
+      text: [
+        'Almacenamiento separado: llaves fuera del código fuente y separadas de los datos cifrados, por ejemplo en un servicio de gestión de secretos.',
+        'Acceso mínimo: limitar quién usa o administra las llaves, y separar su administración de la de los datos.',
+        'Rotación: definir cuándo renovar las llaves según la sensibilidad de los datos y el nivel de riesgo.',
+        'Auditoría: registrar los accesos y cambios relevantes sobre las llaves.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-eleccion-tecnica',
+      priority: 3,
+      title: 'Cómo elegir la técnica',
+      source: 'Clase 2',
+      group: T2,
+      text: [
+        'Se elige según lo que el sistema necesita hacer con el dato.',
+        'Si debe recuperar el original, cifrado; si solo debe validar una contraseña, hashing especializado; si opera con un identificador que reemplaza al dato sensible, tokenización.',
+        'También se considera en qué estado se protege el dato, cómo se gestionan las llaves y cómo se verifica que la protección funciona.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-privacidad-diseno',
+      priority: 2,
+      title: 'Privacidad desde el diseño y por defecto',
+      source: 'Clase 3',
+      group: T3,
+      text: [
+        'Consiste en incorporar la protección de datos personales desde que se define la arquitectura del sistema.',
+        'Desde esa etapa se decide qué datos son necesarios, quién puede acceder a ellos y cómo se protegen durante todo su ciclo de vida.',
+        'Por defecto: la configuración más protectora se aplica sin que el titular tenga que activarla.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-principios-privacidad',
+      priority: 2,
+      title: 'Los 7 principios de privacidad desde el diseño',
+      source: 'Clase 3',
+      group: T3,
+      text: [
+        'Prevención: anticipar los riesgos de privacidad antes de que ocurra un incidente.',
+        'Privacidad por defecto: aplicar las configuraciones protectoras sin exigir que el titular las active.',
+        'Integración en el diseño: incorporar la privacidad como requisito de la arquitectura.',
+        'Funcionalidad total: proteger la privacidad sin perder las funcionalidades necesarias del sistema.',
+        'Seguridad de extremo a extremo: proteger los datos desde su recolección hasta su eliminación.',
+        'Visibilidad y transparencia: hacer comprensible y verificable el tratamiento de datos.',
+        'Respeto por el usuario: dar al titular opciones claras y fáciles de usar.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-minimizacion',
+      priority: 2,
+      title: 'Minimización de datos',
+      source: 'Clase 3',
+      group: T3,
+      text: [
+        'Recolectar, conservar y exponer solo los datos necesarios para la finalidad declarada; se relaciona con la finalidad y la proporcionalidad.',
+        'Bases de datos: eliminar campos sin finalidad concreta, reducir la precisión cuando basta un dato menos detallado y definir plazos de conservación.',
+        'APIs: cada endpoint entrega solo los campos que necesita quien lo consume, usando objetos de respuesta específicos.',
+        'URLs y logs: evitar datos sensibles, porque quedan en historiales y generan copias que también hay que proteger.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-seudo-anonimizacion',
+      priority: 2,
+      title: 'Seudonimización y anonimización',
+      source: 'Clase 3',
+      group: T3,
+      text: [
+        'Seudonimización: sustituye los identificadores directos por un código; la persona puede volver a identificarse con información adicional, así que sigue siendo dato personal.',
+        'Anonimización: transforma los datos de modo que identificar a la persona deje de ser razonablemente posible; el resultado deja de ser dato personal.',
+        'Técnicas: la supresión elimina campos, la generalización reduce su precisión y la agregación resume a nivel de grupo; para seudonimizar se usa una tabla de equivalencias o HMAC.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-control-acceso',
+      priority: 3,
+      title: 'Control de acceso y RBAC',
+      source: 'Clase 3',
+      group: T3,
+      text: [
+        'Autenticación: verifica la identidad de quien accede al sistema.',
+        'Autorización: determina qué acciones puede realizar en cada recurso.',
+        'RBAC: control de acceso basado en roles; los permisos se asignan a roles y cada usuario recibe los roles que necesita.',
+        'Mínimo privilegio: recibir solo los permisos indispensables y por el tiempo necesario.',
+        'Separación de funciones: distribuir las tareas críticas entre distintas personas.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-consentimiento-sistema',
+      priority: 2,
+      title: 'Consentimiento y revocación',
+      source: 'Clase 4',
+      group: T4,
+      text: [
+        'Debe ser informado, expreso, registrable y revocable; requiere una acción afirmativa y se otorga por finalidad.',
+        'Antes de decidir, la persona debe conocer la finalidad, los destinatarios y los plazos.',
+        'El sistema registra quién consintió, para qué finalidad, qué versión del texto aceptó, cuándo, por qué canal y el estado del consentimiento.',
+        'La revocación debe ser fácil: se registra la fecha y hora, se conserva el historial, se detiene el tratamiento que dependía del consentimiento y se avisa a los terceros cuando corresponda.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-arco',
+      priority: 2,
+      title: 'Derechos ARCO+',
+      source: 'Clase 4',
+      group: T4,
+      text: [
+        'Acceso: conocer qué datos se tratan, con qué finalidad y a quién se comunican.',
+        'Rectificación: corregir datos erróneos, inexactos, equívocos o incompletos.',
+        'Supresión o cancelación: eliminar los datos cuando su tratamiento carece de fundamento.',
+        'Oposición: oponerse a un tratamiento determinado cuando corresponda.',
+        'Bloqueo: suspender temporalmente el tratamiento del dato.',
+        'Portabilidad: recibir los datos en un formato estructurado.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-gestion-solicitud',
+      priority: 3,
+      title: 'Gestión de una solicitud del titular',
+      source: 'Clases 4 y 5',
+      group: T4,
+      text: [
+        'Cinco pasos: recepción, verificación de identidad, registro, ejecución y respuesta.',
+        'Canal gratuito, fácil de encontrar y disponible aunque la cuenta ya no esté activa, que permita indicar el derecho que se ejerce y sobre qué datos.',
+        'Al recibirla se confirma la recepción y se entrega un número de seguimiento.',
+        'Estados: recibida, en verificación, en ejecución y respondida; se alerta al equipo antes del vencimiento, y si se rechaza se explica el motivo.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-verificacion-identidad',
+      priority: 4,
+      title: 'Verificación de identidad y localización de datos',
+      source: 'Clase 5',
+      group: T4,
+      text: [
+        'Antes de entregar, modificar o eliminar datos se verifica la identidad del solicitante, en forma proporcional al riesgo y pidiendo solo los datos necesarios.',
+        'Puede apoyarse en una sesión autenticada reciente, un segundo factor o un canal de contacto ya registrado; si actúa un representante, se verifica su identidad y su facultad para actuar.',
+        'El inventario de datos permite localizar la información en tablas, archivos adjuntos, réplicas, cachés, respaldos y sistemas de terceros, y un identificador único del titular relaciona sus registros.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-rectificacion-sistema',
+      priority: 4,
+      title: 'Rectificación en el sistema',
+      source: 'Clase 5',
+      group: T4,
+      text: [
+        'Si el titular puede editar el dato, el sistema valida el cambio; si requiere verificación o está restringido, el responsable tramita la corrección.',
+        'La modificación se aplica a las copias pertinentes y se comunica a los terceros que recibieron el dato.',
+        'El registro de auditoría guarda el valor anterior, el nuevo y el cambio.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-supresion',
+      priority: 3,
+      title: 'Supresión y conservación obligatoria',
+      source: 'Clase 5',
+      group: T4,
+      text: [
+        'Borrado lógico: el dato se marca como eliminado y permanece en la base de datos.',
+        'Borrado físico: el dato se elimina de la base de datos, revisando antes sus relaciones con otras tablas.',
+        'Propagación: la supresión debe alcanzar réplicas, cachés, archivos exportados y respaldos.',
+        'Conservación obligatoria: si hay un deber de conservar el dato, su uso se restringe a esa obligación, se informa el motivo y se elimina al vencer el plazo.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-oposicion-bloqueo',
+      priority: 4,
+      title: 'Oposición y bloqueo en el sistema',
+      source: 'Clase 5',
+      group: T4,
+      text: [
+        'Oposición: el titular se excluye de un tratamiento específico; el sistema lo registra y lo consulta antes de ejecutar ese tratamiento.',
+        'Bloqueo: el dato queda en estado restringido y solo se permite el tratamiento necesario; la restricción puede levantarse.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-evento-incidente-brecha',
+      priority: 2,
+      title: 'Evento, incidente y brecha',
+      source: 'Clase 6',
+      group: T5,
+      text: [
+        'Evento: cualquier hecho observable en el sistema.',
+        'Incidente: evento que compromete la seguridad de la información.',
+        'Brecha: incidente que afecta efectivamente a datos personales.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-tipos-brecha',
+      priority: 2,
+      title: 'Brecha de datos personales',
+      source: 'Clase 4',
+      group: T5,
+      text: [
+        'Incidente que provoca la pérdida, destrucción o alteración de datos personales, o su acceso o divulgación no autorizados.',
+        'De confidencialidad: acceso o divulgación no autorizados.',
+        'De integridad: alteración indebida de los datos.',
+        'De disponibilidad: pérdida de acceso a los datos cuando se necesitan.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-respuesta-incidentes',
+      priority: 2,
+      title: 'Ciclo de respuesta a incidentes',
+      source: 'Clase 4',
+      group: T5,
+      text: [
+        'Preparación: definir el plan, los responsables, los contactos y los canales de comunicación.',
+        'Detección y análisis: confirmar el incidente y determinar qué datos, sistemas y personas están afectados.',
+        'Contención: limitar la propagación y el daño.',
+        'Erradicación y recuperación: eliminar la causa, restaurar los sistemas y comprobar que funcionen.',
+        'Notificación: informar a la autoridad y a los titulares afectados según corresponda.',
+        'Lecciones aprendidas: documentar qué falló y qué cambios evitan que se repita.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-analisis-plan',
+      priority: 3,
+      title: 'Análisis del incidente y plan de respuesta',
+      source: 'Clase 6',
+      group: T5,
+      text: [
+        'El análisis determina cuándo comenzó el incidente, si sigue activo y cuál es el riesgo para las personas afectadas, sobre todo si hay datos sensibles o menores de edad, preservando la evidencia.',
+        'El plan define cuándo declarar un incidente, cómo clasificar su gravedad, quién actúa en cada fase y quién lo reemplaza, y las medidas de contención para los escenarios más probables.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-logs',
+      priority: 3,
+      title: 'Logs, auditoría y monitoreo',
+      source: 'Clases 4 y 6',
+      group: T5,
+      text: [
+        'Log de aplicación: registra errores, tiempos de respuesta y otros eventos técnicos.',
+        'Log de auditoría: permite reconstruir e investigar las operaciones sobre datos personales y aportar evidencia ante los titulares o la autoridad.',
+        'Debe registrar solo lo necesario, excluir el contenido sensible, estar protegido contra alteraciones y tener un plazo de conservación.',
+        'Monitoreo: usa los registros para detectar comportamientos anómalos, como intentos fallidos repetidos o accesos inusuales.',
+      ].join('\n'),
+    },
+    {
+      id: 'ex-alertas',
+      priority: 4,
+      title: 'Diseño de alertas',
+      source: 'Clase 6',
+      group: T5,
+      text: [
+        'Umbrales: ajustarlos al comportamiento habitual del sistema para reducir los falsos positivos.',
+        'Severidad: priorizar según el posible impacto y la sensibilidad de los datos.',
+        'Responsable y plazo: asignar quién revisa cada tipo de alerta y en cuánto tiempo.',
+        'Pruebas: comprobar que la alerta se activa y llega al responsable.',
+      ].join('\n'),
+    },
+  ] satisfies Card[]
+)
+  .map((card) => ({ ...card, exam: 3 }))
+  .sort((a, b) => a.priority - b.priority)
+
+export const SEED_CARDS: Card[] = [...EXAM_1_CARDS, ...EXAM_2_CARDS, ...EXAM_3_CARDS]
 
 export interface Exam {
   n: number
@@ -495,6 +962,7 @@ export interface Exam {
 
 /** newest first: it is the one selected until the user picks another */
 export const EXAMS: Exam[] = [
+  { n: 3, name: 'Examen', topic: 'Evaluación, Ley 21.719 y teoría técnica' },
   { n: 2, name: 'Certamen 2', topic: 'Ley 21.719, sanciones y multas' },
   { n: 1, name: 'Certamen 1', topic: 'Ley 19.628 y bases de la ley nueva' },
 ]

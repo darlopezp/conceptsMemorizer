@@ -81,7 +81,7 @@ export function CardEditor({ card, groupsOf, exam: shownExam, me, onSave, onDele
 
         {!isSeed && (
           <div className="field">
-            <span id="exam-label">Certamen</span>
+            <span id="exam-label">Evaluación</span>
             <div className="choice" role="group" aria-labelledby="exam-label">
               {EXAMS.map((e) => (
                 <button

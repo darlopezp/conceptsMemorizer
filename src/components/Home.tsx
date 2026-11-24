@@ -51,7 +51,7 @@ interface Props {
 function PriorityTag({ priority }: { priority: Priority }) {
   const name = PRIORITY_NAMES[priority]
   return (
-    <span className={`tag prio prio--${priority}`} title={`Probabilidad de salir en el certamen: ${name.toLowerCase()}`}>
+    <span className={`tag prio prio--${priority}`} title={`Probabilidad de salir en la prueba: ${name.toLowerCase()}`}>
       <span className="prio__bars" aria-hidden="true">
         {[1, 2, 3, 4].map((bar) => (
           <i key={bar} className={bar <= 5 - priority ? 'is-on' : ''} />
@@ -217,7 +217,7 @@ export function Home({
           Primero copias el texto. Después las ayudas van desapareciendo hasta que lo escribes solo con el título.
         </p>
 
-        <div className="exams" role="group" aria-label="Elegir certamen">
+        <div className="exams" role="group" aria-label="Elegir evaluación">
           {exams.map((e) => (
             <button
               key={e.n}

@@ -175,7 +175,7 @@ function Leaderboard({ boards, exam, me }: { boards: Boards | null; exam: number
   const slide = slides[index]
 
   if (!slide) {
-    return <p className="board__empty">{boards ? 'Todavía nadie suma puntos en este certamen. Entra al reto y entrena para abrir el ranking.' : 'Cargando…'}</p>
+    return <p className="board__empty">{boards ? 'Todavía nadie suma puntos en esta evaluación. Entra al reto y entrena para abrir el ranking.' : 'Cargando…'}</p>
   }
 
   // the tallest ranking sets the height, so the page below does not jump on every change

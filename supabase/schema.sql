@@ -40,6 +40,18 @@ select id, 2 from unnest(array[
   'c2-salud-perfil-biologico', 'c2-cookies', 'c2-principios-ley-publicada', 'c2-ambito-21719',
   'c2-derechos-titular', 'c2-deberes-responsable'
 ]) as id;
+insert into base_cards (id, exam)
+select id, 3 from unnest(array[
+  'ex-sensibles-proteccion', 'ex-responsable', 'ex-geolocalizacion', 'ex-biometricos',
+  'ex-infracciones-sanciones', 'ex-atenuantes-criterio', 'ex-conceptos-seguridad', 'ex-triada-cia',
+  'ex-autenticacion-no-repudio', 'ex-factores-brecha', 'ex-datos-en-software', 'ex-cifrado',
+  'ex-estados-dato', 'ex-tipos-cifrado', 'ex-cifrado-hash-token', 'ex-gestion-llaves', 'ex-eleccion-tecnica',
+  'ex-privacidad-diseno', 'ex-principios-privacidad', 'ex-minimizacion', 'ex-seudo-anonimizacion',
+  'ex-control-acceso', 'ex-consentimiento-sistema', 'ex-arco', 'ex-gestion-solicitud',
+  'ex-verificacion-identidad', 'ex-rectificacion-sistema', 'ex-supresion', 'ex-oposicion-bloqueo',
+  'ex-evento-incidente-brecha', 'ex-tipos-brecha', 'ex-respuesta-incidentes', 'ex-analisis-plan', 'ex-logs',
+  'ex-alertas'
+]) as id;
 
 create table cards (
   id text primary key check (char_length(id) between 1 and 60),

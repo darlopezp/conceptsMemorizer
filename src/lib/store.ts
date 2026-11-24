@@ -74,10 +74,12 @@ export function load(): AppState {
     // a save from before the second certamen knew exactly the cards of the first
     const known = new Set(parsed.knownSeeds ?? EXAM_1_CARDS.map((c) => c.id))
     const arrived = SEED_CARDS.filter((s) => !known.has(s.id) && !cards.some((c) => c.id === s.id))
+    // a newly released evaluation is what there is to study now, so it opens selected
+    const released = arrived.some((s) => examOf(s) === LATEST_EXAM)
     return {
       cards: [...cards, ...arrived],
       knownSeeds: base.knownSeeds,
-      exam: EXAMS.some((e) => e.n === parsed.exam) ? parsed.exam! : base.exam,
+      exam: !released && EXAMS.some((e) => e.n === parsed.exam) ? parsed.exam! : base.exam,
       progress: parsed.progress ?? {},
       days: parsed.days ?? {},
       player: parsed.player ?? null,

@@ -351,9 +351,9 @@ kbd {
 /* certamen switcher: each one shows how far along it is, so the other one keeps asking to be finished */
 .exams {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  max-width: 660px;
+  max-width: 860px;
   margin-top: 28px;
 }
 
@@ -2121,6 +2121,8 @@ kbd {
   .board__row { grid-template-columns: 24px minmax(0, 1fr) minmax(48px, auto); }
   .settings__toggle span { display: none; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exam:first-child { grid-column: 1 / -1; }
   .exam { padding: 12px 14px 18px; column-gap: 8px; }
   .exam__name { font-size: 16px; }
   .exam__pct { font-size: 22px; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EXAM_1_CARDS, EXAM_2_CARDS, examOf, priorityOf, SEED_CARDS } from '../data/seed'
+import { EXAM_1_CARDS, EXAM_2_CARDS, EXAM_3_CARDS, examOf, priorityOf, SEED_CARDS } from '../data/seed'
 import { advance, applyPass, freshProgress, judge, statusOf } from './progress'
 import { accuracyOf, bestStreak, dailySeries, totalsOf, wpmOf } from './stats'
 import { createSession, eventBetween, reveal, typeChar, type Session } from './session'
@@ -165,9 +165,10 @@ describe('stats', () => {
 })
 
 describe('certámenes', () => {
-  it('gives every built-in card its own id and every certamen 2 card a priority', () => {
+  it('gives every built-in card its own id and every certamen 2 and examen card a priority', () => {
     expect(new Set(SEED_CARDS.map((c) => c.id)).size).toBe(SEED_CARDS.length)
-    for (const card of EXAM_2_CARDS) expect(priorityOf(card)).toBeDefined()
+    for (const card of [...EXAM_2_CARDS, ...EXAM_3_CARDS]) expect(priorityOf(card)).toBeDefined()
+    expect(EXAM_3_CARDS.every((c) => examOf(c) === 3)).toBe(true)
   })
 
   it('keeps cards saved before the second certamen in the first, even a stale copy of a built-in one', () => {
@@ -196,12 +197,21 @@ describe('saves from before the second certamen', () => {
     expect(first.cards.map((c) => c.id)).toEqual([
       ...EXAM_1_CARDS.filter((c) => c.id !== 'encargado-ppt').map((c) => c.id),
       ...EXAM_2_CARDS.map((c) => c.id),
+      ...EXAM_3_CARDS.map((c) => c.id),
     ])
     expect(first.progress).toEqual(progress)
-    expect(first.exam).toBe(2)
+    expect(first.exam).toBe(3)
 
     const later = restore({ ...first, cards: first.cards.filter((c) => c.id !== EXAM_2_CARDS[0].id), exam: 1 })
     expect(later.cards.some((c) => c.id === EXAM_2_CARDS[0].id)).toBe(false)
     expect(later.exam).toBe(1)
+  })
+
+  it('opens the examen once when its cards arrive, then keeps the choice', () => {
+    const known = [...EXAM_1_CARDS, ...EXAM_2_CARDS].map((c) => c.id)
+    const arrived = restore({ cards: [...EXAM_1_CARDS, ...EXAM_2_CARDS], knownSeeds: known, exam: 2 })
+    expect(arrived.exam).toBe(3)
+    expect(arrived.cards.filter((c) => examOf(c) === 3)).toHaveLength(EXAM_3_CARDS.length)
+    expect(restore({ ...arrived, exam: 2 }).exam).toBe(2)
   })
 })
