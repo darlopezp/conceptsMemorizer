@@ -42,8 +42,12 @@ select id, 2 from unnest(array[
 ]) as id;
 insert into base_cards (id, exam)
 select id, 3 from unnest(array[
-  'ex-sensibles-proteccion', 'ex-responsable', 'ex-geolocalizacion', 'ex-biometricos',
-  'ex-infracciones-sanciones', 'ex-atenuantes-criterio', 'ex-conceptos-seguridad', 'ex-triada-cia',
+  'ex-c1p1-fuentes-tratamiento', 'ex-c1p1-caracteristicas-consentimiento', 'ex-c1p2-derecho-informacion',
+  'ex-c1p3-derecho-modificacion', 'ex-c1p3-derechos-caracteristicas', 'ex-c1p4-deber-secreto',
+  'ex-c1p5-dato-personal-19628', 'ex-c1p6-ley-sin-dientes', 'ex-c2p1-dato-sensible-ppt',
+  'ex-c2p2-responsable-ppt', 'ex-c2p3-geolocalizacion', 'ex-c2p3-geolocalizacion-requisitos',
+  'ex-c2p4-biometricos', 'ex-c2p5-categorias-infraccion', 'ex-c2p6-atenuantes-agravantes',
+  'ex-c2p6-criterio-agencia', 'ex-conceptos-seguridad', 'ex-triada-cia',
   'ex-autenticacion-no-repudio', 'ex-factores-brecha', 'ex-datos-en-software', 'ex-cifrado',
   'ex-estados-dato', 'ex-tipos-cifrado', 'ex-cifrado-hash-token', 'ex-gestion-llaves', 'ex-eleccion-tecnica',
   'ex-privacidad-diseno', 'ex-principios-privacidad', 'ex-minimizacion', 'ex-seudo-anonimizacion',

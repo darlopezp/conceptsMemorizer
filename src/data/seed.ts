@@ -485,7 +485,8 @@ export const EXAM_2_CARDS: Card[] = (
   .map((card) => ({ ...card, exam: 2 }))
   .sort((a, b) => a.priority - b.priority)
 
-const EV = 'Preguntas de la evaluación'
+const EV1 = 'Preguntas del certamen 1'
+const EV2 = 'Preguntas del certamen 2'
 const T1 = 'Fundamentos de seguridad'
 const T2 = 'Cifrado y llaves'
 const T3 = 'Privacidad desde el diseño'
@@ -493,91 +494,64 @@ const T4 = 'Consentimiento y derechos en el sistema'
 const T5 = 'Logs, incidentes y brechas'
 
 /**
- * Examen: the six questions of the last evaluation answered with the teacher's corrections,
+ * A concept from an earlier certamen that answers a question of its evaluation: same wording under a new id,
+ * so its progress starts over. The concept is what gets memorized, not a ready-made answer to the question.
+ * When only one line of the card answers it, `line` takes that line alone under its own id and title.
+ */
+function reuse(exam: 1 | 2, question: number, id: string, line?: { n: number; id: string; title: string }) {
+  const card = [...EXAM_1_CARDS, ...EXAM_2_CARDS].find((c) => c.id === id)!
+  const slug = line?.id ?? id.replace(/^c2-/, '')
+  return {
+    ...card,
+    id: `ex-c${exam}p${question}-${slug}`,
+    title: line?.title ?? card.title,
+    source: `Pregunta ${question}, ${card.source}`,
+    group: exam === 1 ? EV1 : EV2,
+    text: line ? card.text.split('\n')[line.n] : card.text,
+    priority: 1 as const,
+  }
+}
+
+/** Built-in cards taken out of the app: a browser that still has them drops them, with no way to restore them. */
+export const RETIRED_SEEDS = [
+  // the certamen 2 questions written as full answers, replaced by the concepts they reuse
+  'ex-sensibles-proteccion',
+  'ex-responsable',
+  'ex-geolocalizacion',
+  'ex-biometricos',
+  'ex-infracciones-sanciones',
+  'ex-atenuantes-criterio',
+]
+
+/**
+ * Examen: the concepts from the earlier certámenes that answer the questions of their evaluations,
  * plus the technical theory (clases 1 a 6). Sorted by priority like the certamen 2.
  */
 export const EXAM_3_CARDS: Card[] = (
   [
+    reuse(1, 1, 'fuentes-tratamiento'),
+    reuse(1, 1, 'caracteristicas-consentimiento'),
+    reuse(1, 2, 'derechos-contenido', { n: 0, id: 'derecho-informacion', title: 'Derecho de información' }),
+    reuse(1, 3, 'derechos-contenido', { n: 2, id: 'derecho-modificacion', title: 'Derecho de modificación' }),
+    reuse(1, 3, 'derechos-caracteristicas'),
+    reuse(1, 4, 'c2-deberes-responsable', { n: 1, id: 'deber-secreto', title: 'Deber de secreto' }),
+    reuse(1, 5, 'dato-personal-19628'),
+    reuse(1, 6, 'c2-ley-sin-dientes'),
+    reuse(2, 1, 'c2-dato-sensible-ppt'),
+    reuse(2, 2, 'c2-responsable-ppt'),
+    reuse(2, 3, 'c2-geolocalizacion'),
+    reuse(2, 3, 'c2-geolocalizacion-requisitos'),
     {
-      id: 'ex-sensibles-proteccion',
-      priority: 1,
-      title: 'Datos sensibles desde su protección',
-      source: 'Evaluación, pregunta 1',
-      group: EV,
-      text: [
-        'Son aquellos datos personales que se refieren a las características físicas o morales de las personas o a hechos o circunstancias de su vida privada o intimidad: se asocian a la intimidad y al carácter privado del titular del dato.',
-        'Sólo tendrán esta condición los que revelen el origen étnico o racial, la afiliación política, sindical o gremial, las convicciones ideológicas o filosóficas, las creencias religiosas, los datos relativos a la salud, al perfil biológico humano, los datos biométricos y la información relativa a la vida sexual, a la orientación sexual y a la identidad de género de una persona natural.',
-        'Por eso tienen una protección reforzada: por regla general solo se tratan con el consentimiento expreso del titular o cuando la ley lo autoriza.',
-        'Exigen un mayor grado de seguridad para mantener el secreto, y su tratamiento indebido o su filtración se sanciona con multas más altas.',
-      ].join('\n'),
-    },
-    {
-      id: 'ex-responsable',
-      priority: 1,
-      title: 'Responsable del tratamiento',
-      source: 'Evaluación, pregunta 2',
-      group: EV,
-      text: [
-        'Es quien realiza el tratamiento y decide sobre él: la persona natural o jurídica, pública o privada, a quien compete decidir acerca del tratamiento de datos personales, con independencia de si los datos son tratados directamente por él o a través de un tercero o mandatario, y de su localización.',
-        'Tiene responsabilidad y obligaciones de seguridad: informar al titular, guardar secreto o confidencialidad y adoptar medidas de seguridad que eviten filtraciones.',
-        'Responde ante el titular con multas e indemnización de perjuicios, y puede repetir contra el encargado si lo pactó por contrato.',
-        'Ejemplo: la universidad es responsable de la nómina de sus profesores, y el banco que paga los honorarios por su cuenta es el encargado.',
-      ].join('\n'),
-    },
-    {
-      id: 'ex-geolocalizacion',
-      priority: 1,
-      title: 'Geolocalización y sus requisitos',
-      source: 'Evaluación, pregunta 3',
-      group: EV,
-      text: [
-        'Son los datos referidos a la ubicación, la movilidad y el desplazamiento de una persona natural, medidos con un elemento técnico como el celular, las cookies o la conexión a una antena o red wifi.',
-        'Requisitos: informar que se tratarán datos de localización o movilidad y por qué medios, exponer la finalidad, informar la duración del tratamiento e informar si se cederán a un tercero para un servicio de valor añadido.',
-        'Además, obtener la autorización escrita del titular.',
-        'Y respetar los principios: una fuente que autorice el tratamiento, usarlos solo para el fin indicado, que sean exactos y actualizados, pedir solo los necesarios y evitar filtraciones.',
-      ].join('\n'),
-    },
-    {
-      id: 'ex-biometricos',
+      id: 'ex-c2p4-biometricos',
       priority: 1,
       title: 'Datos biométricos',
-      source: 'Evaluación, pregunta 4',
-      group: EV,
-      text: [
-        'Son datos personales sensibles obtenidos mediante mecanismos tecnológicos a partir de rasgos físicos, fisiológicos o de conducta de una persona, que permiten identificarla de forma única.',
-        'Se asocian a las huellas digitales, el iris, la palma de la mano, los rasgos faciales o la voz.',
-        'Características: son únicos de cada persona, permanentes y no se pueden cambiar si se filtran, a diferencia de una contraseña.',
-        'Son nuevos en la Ley 21.719, porque la ley antigua no los consideraba, y como datos sensibles exigen consentimiento expreso, mayor seguridad y una multa mayor.',
-        'Al tratarlos se debe informar al titular el sistema biométrico usado, la finalidad, el período de uso y cómo ejercer sus derechos.',
-      ].join('\n'),
+      source: 'Pregunta 4, clase',
+      group: EV2,
+      text: 'datos personales sensibles obtenidos mediante mecanismos tecnológicos a partir de rasgos físicos, fisiológicos o de conducta de una persona, que permiten identificarla de forma única.',
     },
-    {
-      id: 'ex-infracciones-sanciones',
-      priority: 1,
-      title: 'Infracciones y sanciones (arts. 34 y 35)',
-      source: 'Evaluación, pregunta 5',
-      group: EV,
-      text: [
-        'Leves: fallas de información, transparencia y respuesta, como no tener un correo o domicilio para que el titular se comunique; amonestación escrita o multa de hasta 5.000 UTM.',
-        'Graves: tratar o ceder datos sin base legítima, como tratarlos sin consentimiento ni fundamento legal; multa de hasta 10.000 UTM.',
-        'Gravísimas: fraude e incumplir a la Agencia, como tratar datos en forma fraudulenta; multa de hasta 20.000 UTM.',
-        'La Agencia fija medidas para subsanar en un plazo no mayor a 60 días, con un recargo del 50% si no se adoptan, y el titular puede demandar indemnización de perjuicios.',
-      ].join('\n'),
-    },
-    {
-      id: 'ex-atenuantes-criterio',
-      priority: 1,
-      title: 'Atenuantes y su criterio (art. 36)',
-      source: 'Evaluación, pregunta 6',
-      group: EV,
-      text: [
-        'Atenuantes: las acciones unilaterales de reparación del responsable, los acuerdos reparatorios con los titulares afectados, la autodenuncia y acreditar que se aplicaron medidas de seguridad.',
-        'Agravante: la reiteración de infracciones.',
-        'Criterio: son criterios de aplicación que permiten regular las multas y sanciones según cada caso, porque la Agencia no busca quebrar a las empresas.',
-        'Considera el tamaño, los ingresos, si es la primera infracción y las gestiones previas, como capacitar al personal, para premiar a quien repara y corrige.',
-        'Ejemplo: la universidad se autodenuncia, reconoce que no tiene los consentimientos, capacita a su personal y desde ahora pide los datos con consentimiento.',
-      ].join('\n'),
-    },
+    reuse(2, 5, 'c2-categorias-infraccion'),
+    reuse(2, 6, 'c2-atenuantes-agravantes'),
+    reuse(2, 6, 'c2-criterio-agencia'),
     {
       id: 'ex-conceptos-seguridad',
       priority: 2,

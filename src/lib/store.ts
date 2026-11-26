@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { EXAM_1_CARDS, EXAMS, examOf, LATEST_EXAM, SEED_CARDS, type Card } from '../data/seed'
+import { EXAM_1_CARDS, EXAMS, examOf, LATEST_EXAM, RETIRED_SEEDS, SEED_CARDS, type Card } from '../data/seed'
 import type { Player, ProgressMap, Score } from './online'
 import {
   applyPass,
@@ -70,12 +70,16 @@ export function load(): AppState {
     const parsed = JSON.parse(raw) as Partial<AppState>
     const base = initialState()
     const sound = parsed.settings?.sound
-    const cards = Array.isArray(parsed.cards) ? parsed.cards : base.cards
+    const saved = Array.isArray(parsed.cards) ? parsed.cards : base.cards
+    const cards = saved.filter((c) => !RETIRED_SEEDS.includes(c.id))
     // a save from before the second certamen knew exactly the cards of the first
     const known = new Set(parsed.knownSeeds ?? EXAM_1_CARDS.map((c) => c.id))
     const arrived = SEED_CARDS.filter((s) => !known.has(s.id) && !cards.some((c) => c.id === s.id))
-    // a newly released evaluation is what there is to study now, so it opens selected
-    const released = arrived.some((s) => examOf(s) === LATEST_EXAM)
+    // a newly released evaluation is what there is to study now, so it opens selected; a card added to
+    // one already known leaves the choice alone
+    const released =
+      arrived.some((s) => examOf(s) === LATEST_EXAM) &&
+      !SEED_CARDS.some((s) => known.has(s.id) && examOf(s) === LATEST_EXAM)
     return {
       cards: [...cards, ...arrived],
       knownSeeds: base.knownSeeds,

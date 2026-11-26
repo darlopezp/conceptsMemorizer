@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EXAM_1_CARDS, EXAM_2_CARDS, EXAM_3_CARDS, examOf, priorityOf, SEED_CARDS } from '../data/seed'
+import { EXAM_1_CARDS, EXAM_2_CARDS, EXAM_3_CARDS, examOf, priorityOf, RETIRED_SEEDS, SEED_CARDS } from '../data/seed'
 import { advance, applyPass, freshProgress, judge, statusOf } from './progress'
 import { accuracyOf, bestStreak, dailySeries, totalsOf, wpmOf } from './stats'
 import { createSession, eventBetween, reveal, typeChar, type Session } from './session'
@@ -176,6 +176,16 @@ describe('certámenes', () => {
     expect(examOf({ ...EXAM_2_CARDS[0], exam: undefined })).toBe(2)
   })
 
+  it('answers the questions of each certamen with its concepts, word for word', () => {
+    const concepts = [...EXAM_1_CARDS, ...EXAM_2_CARDS].flatMap((c) => [c.text, ...c.text.split('\n')])
+    const questions = EXAM_3_CARDS.filter((c) => c.group.startsWith('Preguntas del certamen'))
+    expect(questions.filter((c) => c.group === 'Preguntas del certamen 1')).toHaveLength(8)
+    for (const card of questions.filter((c) => c.id !== 'ex-c2p4-biometricos')) {
+      expect(concepts).toContain(card.text)
+    }
+    expect(SEED_CARDS.some((c) => RETIRED_SEEDS.includes(c.id))).toBe(false)
+  })
+
   it('trains only the chosen certamen', () => {
     const scope = { kind: 'exam', exam: 2 } as const
     expect(EXAM_2_CARDS.every((c) => inScope(c, scope))).toBe(true)
@@ -213,5 +223,15 @@ describe('saves from before the second certamen', () => {
     expect(arrived.exam).toBe(3)
     expect(arrived.cards.filter((c) => examOf(c) === 3)).toHaveLength(EXAM_3_CARDS.length)
     expect(restore({ ...arrived, exam: 2 }).exam).toBe(2)
+  })
+
+  it('drops the retired cards and brings in their replacements without changing the chosen certamen', () => {
+    const retired = { ...EXAM_3_CARDS[0], id: RETIRED_SEEDS[0] }
+    const current = SEED_CARDS.filter((c) => !/^ex-c\dp/.test(c.id))
+    const save = { cards: [...current, retired], knownSeeds: [...current.map((c) => c.id), retired.id], exam: 2 }
+    const after = restore(save)
+    expect(after.cards.some((c) => c.id === retired.id)).toBe(false)
+    expect(after.cards.map((c) => c.id).sort()).toEqual(SEED_CARDS.map((c) => c.id).sort())
+    expect(after.exam).toBe(2)
   })
 })
